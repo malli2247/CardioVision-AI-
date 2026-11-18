@@ -1,0 +1,49 @@
+# Git history
+.git/
+.gitignore
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets and local config
+.env
+.env.local
+.env.*.local
+secrets.toml
+.streamlit/secrets.toml
+
+# Dev-only files
+requirements-dev.txt
+tests/
+htmlcov/
+.coverage
+.mypy_cache/
+.ruff_cache/
+
+# IDE and OS
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+
+# Screenshots (not needed in image)
+screenshots/
+
+# Docs (reduce image size)
+*.md
+
+# Docker compose (not needed inside container)
+docker-compose.yml

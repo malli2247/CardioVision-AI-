@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    container_name: cardiovision-api
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      - CARDIOVISION_CORS_ORIGINS=http://localhost:8501,http://127.0.0.1:8501
+      - CARDIOVISION_LOG_LEVEL=INFO
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  dashboard:
+    build: .
+    container_name: cardiovision-dashboard
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0
+    ports:
+      - "8501:8501"
+    environment:
+      - CARDIOVISION_API_URL=http://api:8000
+      - CARDIOVISION_LOG_LEVEL=INFO
+    depends_on:
+      api:
+        condition: service_healthy

@@ -1,0 +1,49 @@
+name: CardioVision AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Syntax and import check
+        run: python -c "import app, ml.train, ml.inference, ml.explainability, ml.schema, backend.main"
+
+      - name: Verify reproducible ML training pipeline
+        run: python train_model.py
+
+      - name: Verify model loads and predicts
+        run: |
+          python - <<'EOF'
+          from ml.inference import CardioVisionPredictor
+          p = CardioVisionPredictor()
+          assert p.pipeline is not None, "Pipeline failed to load"
+          print(f"Champion model loaded: {p.metadata.get('champion_model')}")
+          print("Model smoke test PASSED")
+          EOF
+
+      - name: Run ML, reporting, and UI tests (excludes API server tests)
+        run: pytest tests/test_ml_pipeline.py tests/test_reporting.py tests/test_streamlit_app.py -v
+
+      - name: Run API tests (FastAPI TestClient — no port binding needed)
+        run: pytest tests/test_api.py -v
+
